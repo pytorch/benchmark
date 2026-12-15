@@ -124,7 +124,7 @@ def init_weights(net, init_type="normal", init_gain=0.02):
     net.apply(init_func)  # apply the initialization function <init_func>
 
 
-def init_net(net, init_type="normal", init_gain=0.02, gpu_ids=[], device="cuda"):
+def init_net(net, init_type="normal", init_gain=0.02, gpu_ids=None, device="cuda"):
     """Initialize a network: 1. register CPU/GPU device (with multi-GPU support); 2. initialize the network weights
     Parameters:
         net (network)      -- the network to be initialized
@@ -135,6 +135,8 @@ def init_net(net, init_type="normal", init_gain=0.02, gpu_ids=[], device="cuda")
 
     Return an initialized network.
     """
+    if gpu_ids is None:
+        gpu_ids = []
     if len(gpu_ids) > 0:
         assert device != "cpu"
         assert hasattr(torch, device)
@@ -154,7 +156,7 @@ def define_G(
     use_dropout=False,
     init_type="normal",
     init_gain=0.02,
-    gpu_ids=[],
+    gpu_ids=None,
     device="cuda",
 ):
     """Create a generator
@@ -184,6 +186,8 @@ def define_G(
 
     The generator has been initialized by <init_net>. It uses RELU for non-linearity.
     """
+    if gpu_ids is None:
+        gpu_ids = []
     net = None
     norm_layer = get_norm_layer(norm_type=norm)
 
@@ -226,7 +230,7 @@ def define_D(
     norm="batch",
     init_type="normal",
     init_gain=0.02,
-    gpu_ids=[],
+    gpu_ids=None,
     device="cuda",
 ):
     """Create a discriminator
@@ -259,6 +263,8 @@ def define_D(
 
     The discriminator has been initialized by <init_net>. It uses Leakly RELU for non-linearity.
     """
+    if gpu_ids is None:
+        gpu_ids = []
     net = None
     norm_layer = get_norm_layer(norm_type=norm)
 
