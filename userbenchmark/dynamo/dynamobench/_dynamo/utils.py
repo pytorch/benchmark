@@ -1988,7 +1988,7 @@ def _get_dynamo_config_for_logging() -> str | None:
             if key not in blocklist
         }
 
-    config_dict = clean_for_json(config.get_config_copy())
+    config_dict = clean_for_json(config.get_config_copy(readonly_values=True))
     return json.dumps(config_dict, sort_keys=True)
 
 
@@ -2008,7 +2008,9 @@ def _compiler_config_for_logging() -> str | None:
         return None
 
     try:
-        compiler_config_copy = torch.compiler.config.get_config_copy()  # type: ignore[attr-defined]
+        compiler_config_copy = torch.compiler.config.get_config_copy(  # type: ignore[attr-defined]
+            readonly_values=True
+        )
     except (TypeError, AttributeError):
         return "Compiler Config cannot be pickled"
 
@@ -2038,7 +2040,9 @@ def _scrubbed_inductor_config_for_logging() -> str | None:
         try:
             # Skips entries excluded from saved configs, such as custom passes,
             # which can hold arbitrary objects.
-            inductor_config_copy = torch._inductor.config.get_serializable_config_copy()
+            inductor_config_copy = torch._inductor.config.get_serializable_config_copy(
+                readonly_values=True
+            )
         except (TypeError, AttributeError, RuntimeError, AssertionError):
             inductor_conf_str = "Inductor Config cannot be pickled"
 
@@ -2072,7 +2076,9 @@ def _functorch_config_for_logging() -> str | None:
         return None
 
     try:
-        functorch_config_copy = torch._functorch.config.get_serializable_config_copy()
+        functorch_config_copy = torch._functorch.config.get_serializable_config_copy(
+            readonly_values=True
+        )
     except (TypeError, AttributeError, RuntimeError, AssertionError):
         return None
 
