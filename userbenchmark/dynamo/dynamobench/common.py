@@ -580,7 +580,7 @@ def summarize_graph_break(filename):
     miss some graph breaks because of de-duping. We can further refine this
     function as need arises.
     """
-    log_file = f"{filename.rstrip('.csv')}_graph_breaks.csv"
+    log_file = f"{filename.removesuffix('.csv')}_graph_breaks.csv"
     if os.path.exists(log_file):
         df = pd.read_csv(log_file)
         df = df.sort_values("reason").drop_duplicates(subset="reason")
@@ -594,7 +594,7 @@ def summarize_graph_break(filename):
             df = pd.concat(
                 [df, pd.DataFrame([multi_tensor_sgd_row.iloc[0]])], axis=0
             )  # Add back a single row
-        df.to_csv(f"{log_file.rstrip('.csv')}_deduped.csv", index=False)
+        df.to_csv(f"{log_file.removesuffix('.csv')}_deduped.csv", index=False)
 
 
 def print_summary(filename, print_dataframe=False):
@@ -1754,7 +1754,7 @@ def maybe_snapshot_memory(should_snapshot_memory, suffix):
                 torch.cuda.memory._dump_snapshot(
                     os.path.join(
                         torch._dynamo.config.base_dir,
-                        f"{output_filename.rstrip('.csv')}_{suffix}.pickle",
+                        f"{output_filename.removesuffix('.csv')}_{suffix}.pickle",
                     )
                 )
             except Exception:
@@ -3254,7 +3254,7 @@ class BenchmarkRunner:
             )
 
         if explain or self.args.log_graph_breaks or self.args.print_graph_breaks:
-            filename = f"{output_filename.rstrip('.csv')}_graph_breaks.csv"
+            filename = f"{output_filename.removesuffix('.csv')}_graph_breaks.csv"
 
             def add_double_quotes(x):
                 # Delimiter because reason could have comma
