@@ -467,6 +467,17 @@ class ModelTask(base_task.TaskBase):
     def set_train(self) -> None:
         self.worker.run("model.set_train()")
 
+    @base_task.run_in_worker(scoped=True)
+    @staticmethod
+    def replace_invoke(module_name: str, func_name: str) -> None:
+        """Bind an importable function to the current worker model as invoke."""
+        import importlib
+        from types import MethodType
+
+        model = globals()["model"]
+        function = getattr(importlib.import_module(module_name), func_name)
+        model.invoke = MethodType(function, model)
+
     def invoke(self) -> None:
         self.worker.run(
             """
