@@ -217,7 +217,12 @@ def get_model_test_metrics(
             cpu_monitored_pid=model_pid,
         )
     if "throughputs" in metrics:
-        throughputs = [model.batch_size * 1000 / latency for latency in latencies]
+        batch_size = (
+            model.get_model_attribute("batch_size")
+            if isinstance(model, ModelTask)
+            else model.batch_size
+        )
+        throughputs = [batch_size * 1000 / latency for latency in latencies]
     if "pt2_compilation_time" in metrics:
         pt2_compilation_time = (
             model.get_model_attribute("pt2_compilation_time")
